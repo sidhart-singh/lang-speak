@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LinguaSpeak",
+  title: "LangSpeak",
   description: "Text and Speech Translation Platform",
 };
 
