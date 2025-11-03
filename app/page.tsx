@@ -1,65 +1,117 @@
-import Image from "next/image";
+"use client";
+
+import { cn, rtfToText } from "@/lib/utils";
+import { ChangeEvent, useState } from "react";
+import TextArea from "@/components/Inputs/TextArea";
+import SpeechTranslation from "@/components/SpeechTranslation/SpeechTranslation";
+import { IconVolume } from "@tabler/icons-react";
+import FileUpload from "@/components/Inputs/FileUpload";
+import useTranslate from "@/hooks/useTranslate";
+import LanguageSelector from "@/components/Inputs/LanguageSelector";
+
+const LANGUAGES = ["English", "French", "Spanish", "German", "Chinese"];
 
 export default function Home() {
+  const [sourceText, setSourceText] = useState<string>("");
+  const [selectedLanguage, setSelectedLanguage] = useState<string>("French");
+  const [copied, setCopied] = useState<boolean>(false);
+  const [favourite, setFavourite] = useState<boolean>(false);
+
+  const targetText = useTranslate(sourceText, selectedLanguage);
+
+  const handleAudioPlayback = (sourceText: string) => {
+    const utternace = new SpeechSynthesisUtterance(sourceText);
+    window.speechSynthesis.speak(utternace);
+  };
+
+  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rtfContent = reader.result as string;
+        const text = rtfToText(rtfContent);
+        setSourceText(text);
+      };
+      reader.readAsText(file);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="relative flex h-[50rem] w-full items-center justify-center bg-white dark:bg-black">
+      <div
+        className={cn(
+          "absolute inset-0",
+          "[background-size:20px_20px]",
+          "[background-image:radial-gradient(#d4d4d4_1px,transparent_1px)]",
+          "dark:[background-image:radial-gradient(#404040_1px,transparent_1px)]"
+        )}
+      />
+      {/* Radial gradient for the container to give a faded look */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)] dark:bg-black"></div>
+      {/* <div className="relative overflow-hidden h-screen"> */}
+      <div className="max-w-[85rem] mx-auto px-4 sm:px-6 py-10 sm:py-24">
+        <div className="text-center">
+          <h1 className="text-4xl sm:text-6xl font-bold text-neutral-200">
+            Lingua <span className="text-[#f87315]">Speak</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-3 text-neutral-400">
+            LinguaSpeak: Bridging Voices , Connecting Worlds
           </p>
+
+          <div className="mt-7 sm:mt-12 mx-auto max-w-3xl relative">
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 ">
+              <div className="relative z-10 flex flex-col space-x-3 p-2 border rounded-lg shadow-lg bg-neutral-900 border-neutral-700 shadow-gray-900/20">
+                <TextArea
+                  id={"source-language"}
+                  placeholder={"Source Language"}
+                  value={sourceText}
+                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
+                    setSourceText(e.target.value);
+                  }}
+                />
+                <div className="flex flex-row justify-between w-full">
+                  <span className="cursor-pointer flex space-x-2 flex-row">
+                    <SpeechTranslation setSourceText={setSourceText} />
+
+                    <IconVolume
+                      size={22}
+                      onClick={() => handleAudioPlayback(sourceText)}
+                    />
+
+                    <FileUpload handleFileUpload={handleFileUpload} />
+                  </span>
+                  <span className="text-sm pr-4">
+                    {sourceText.length} / 2000
+                  </span>
+                </div>
+              </div>
+              <div className="relative z-10 flex flex-col space-x-3 p-2 border rounded-lg shadow-lg bg-neutral-900 border-neutral-700 shadow-gray-900/20">
+                <TextArea
+                  id={"target-language"}
+                  placeholder={"Target Language"}
+                  value={targetText}
+                  onChange={() => {}}
+                />
+                <div className="flex flex-row justify-between w-full">
+                  <span className="cursor-pointer flex flex-row space-x-2 items-center">
+                    <LanguageSelector
+                      languages={LANGUAGES}
+                      selectedLanguage={selectedLanguage}
+                      setSelectedLanguage={setSelectedLanguage}
+                    />
+                    <IconVolume
+                      size={22}
+                      onClick={() => handleAudioPlayback(targetText)}
+                    />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+      {/* </div> */}
     </div>
   );
 }

@@ -1,0 +1,36 @@
+import { ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function rtfToText(rtf: string) {
+  const rtfRegex = /\\([a-z]+)(-?\d+)? ?|[{}]|\\'([0-9a-fA-F]{2})|([^\\{}])/g;
+
+  let match;
+  let output: string[] = [];
+  let stack: number[] = [];
+
+  while ((match = rtfRegex.exec(rtf)) !== null) {
+    if (match[0] === "{") {
+      stack.push(output.length);
+    } else if (match[0] === "}") {
+      output.splice(stack.pop()!, 0);
+    } else if (match[0][0] === "\\") {
+      if (match[1] === "par" || match[1] === "line") {
+        output.push("\n");
+      } else if (match[1] === "tab") {
+        output.push("\t");
+      } else if (match[1] === "uc") {
+        rtfRegex.lastIndex += Number(match[2]);
+      } else if (match[1] === "'") {
+        output.push(String.fromCharCode(parseInt(match[3], 16)));
+      }
+    } else {
+      output.push(match[0]);
+    }
+  }
+
+  return output.join("");
+}
